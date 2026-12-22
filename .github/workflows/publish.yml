@@ -75,8 +75,10 @@ jobs:
       - uses: conda-incubator/setup-miniconda@fc2d68f6413eb2d87b895e92f8584b5b94a10167 # v3
         with:
           auto-update-conda: true
-          auto-activate-base: true
-          activate-environment: ""
+          # The locked build tools need their own env. Installed over base on
+          # Windows, they leave newer conda plugins that crash the older conda.
+          auto-activate-base: false
+          activate-environment: build-tools
           channels: conda-forge
 
       - run: conda install --file ./workflow_env/conda-${{ matrix.cfg.build_platform }}.lock -y
