@@ -7,12 +7,12 @@ updates:
       # Check for updates to GitHub Actions every week
       interval: "weekly"
 
-  # npm version updates (security updates run automatically regardless of this)
+  # Pause routine npm version updates; security updates use a separate PR limit.
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
       interval: "weekly"
-    open-pull-requests-limit: 10
+    open-pull-requests-limit: 0
     # Wait a week after a release is published before opening a bump for it, so a
     # freshly published (or later yanked/compromised) version isn't picked up on
     # day zero.
