@@ -22,6 +22,7 @@ import {
 
 import log, { LevelOption } from 'electron-log';
 import { JupyterApplication } from './app';
+import { addMacNewWindowMenuItem } from './applicationmenu';
 import { ICLIArguments } from './tokens';
 import { SessionConfig } from './config/sessionconfig';
 import { SettingType, userSettings } from './config/settings';
@@ -189,6 +190,8 @@ function setApplicationMenu() {
     return;
   }
 
+  const newWindowItem = addMacNewWindowMenuItem(menu, () => jupyterApp);
+
   let viewMenu: MenuItem | undefined;
   menu.items.forEach(item => {
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -231,6 +234,7 @@ function setApplicationMenu() {
   );
 
   Menu.setApplicationMenu(menu);
+  return newWindowItem;
 }
 
 app.on('ready', async () => {
@@ -245,7 +249,7 @@ app.on('ready', async () => {
     await handleMultipleAppInstances();
     await updateBundledPythonEnvInstallation();
     redirectConsoleToLog();
-    setApplicationMenu();
+    const newWindowItem = setApplicationMenu();
     setupJLabCommand();
     createPythonEnvsDirectory();
     argv.cwd = process.cwd();
@@ -258,6 +262,9 @@ app.on('ready', async () => {
       appData.save();
     }
     jupyterApp = new JupyterApplication((argv as unknown) as ICLIArguments);
+    if (newWindowItem) {
+      newWindowItem.enabled = true;
+    }
   } catch (error) {
     log.error(error);
     app.quit();
