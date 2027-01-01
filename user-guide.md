@@ -18,6 +18,8 @@ JupyterLab Desktop launches JupyterLab server instances in the background for us
 
 JLD supports multiple session windows. Each session window has a corresponding JupyterLab server process. Users can launch multiple session windows in different directories and for each session they can use a different Python environment. Python environments could have different jupyterlab versions and different set of dependency Python packages.
 
+Choose **New Window** from the title bar menu to open another empty session window. On macOS, you can also choose **File > New Window** from the application menu.
+
 # Changing the Python Environment used by JupyterLab Desktop
 
 JupyterLab Desktop comes with a bundled Python environment which has the essential Python packages for scientific computing and data science workflows. For more advanced use cases and specific needs, you can set the Python environment used by JupyterLab Desktop to another `conda`, `venv`, or `pyenv` virtual environment available on your computer. The environments on your computer are discovered by JLD on app launch. JLD provides UI and CLI features to let you create new Python environments that are compatible with the app. See [Python environment management](python-env-management.md) for more information.

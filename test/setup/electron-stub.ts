@@ -45,6 +45,12 @@ export const dialog = {
   showMessageBoxSync: vi.fn(() => 0)
 };
 
+export const MenuItem = vi
+  .fn()
+  .mockImplementation(function (options: Record<string, unknown>) {
+    return { enabled: true, ...options };
+  });
+
 export const BrowserWindow = vi.fn().mockImplementation(() => ({
   loadURL: vi.fn(),
   webContents: { send: vi.fn(), on: vi.fn() },

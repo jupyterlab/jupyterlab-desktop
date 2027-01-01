@@ -1845,12 +1845,7 @@ export class SessionWindow implements IDisposable {
   }
 
   private _newWindow() {
-    this._app.createNewEmptySession();
-    // keep a free server up
-    // launch server after a wait to prevent blocking UI
-    setTimeout(() => {
-      this._app.createFreeServersIfNeeded();
-    }, 500);
+    this._app.createNewWindow();
   }
 
   private _closeSession() {

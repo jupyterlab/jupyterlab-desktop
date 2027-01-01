@@ -72,6 +72,7 @@ import {
 } from './env';
 
 export interface IApplication {
+  createNewWindow(): void;
   createNewEmptySession(): void;
   createFreeServersIfNeeded(): void;
   checkForUpdates(showDialog: 'on-new-version' | 'always'): void;
@@ -313,6 +314,14 @@ export class JupyterApplication implements IApplication, IDisposable {
     this._isDarkTheme = isDarkTheme(userSettings.getValue(SettingType.theme));
 
     this.startup();
+  }
+
+  createNewWindow() {
+    this.createNewEmptySession();
+    // Keep a free server up without blocking the new window.
+    setTimeout(() => {
+      this.createFreeServersIfNeeded();
+    }, 500);
   }
 
   createNewEmptySession() {
