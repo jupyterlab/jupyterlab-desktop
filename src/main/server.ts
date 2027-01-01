@@ -32,6 +32,36 @@ import { ManagePythonEnvironmentDialog } from './pythonenvdialog/pythonenvdialog
 const SERVER_LAUNCH_TIMEOUT = 30000; // milliseconds
 const SERVER_RESTART_LIMIT = 3; // max server restarts
 
+/**
+ * Build the Windows batch script that activates a conda environment and
+ * launches the server.
+ *
+ * The script file is written as UTF-8, so switch cmd.exe to the UTF-8
+ * codepage before any path is read; otherwise a non-ASCII environment
+ * path (for example an accented Windows username) is decoded in the
+ * legacy console codepage and does not exist. The working directory is
+ * restored with popd rather than written into the script: the process
+ * already starts in it, and re-deriving it here is what sent sessions
+ * opened from a non-ASCII folder to the condabin directory instead.
+ */
+export function buildWindowsCondaLaunchScript(options: {
+  parentDir: string;
+  activateName: string;
+  envPath: string;
+  isBaseCondaActivate: boolean;
+  launchCmd: string;
+}): string {
+  const { parentDir, activateName, envPath, isBaseCondaActivate, launchCmd } =
+    options;
+  return `
+        chcp 65001 >nul
+        pushd "${parentDir}"
+        CALL ${activateName}
+        ${isBaseCondaActivate ? `CALL conda activate "${envPath}"` : ''}
+        popd
+        CALL ${launchCmd}`;
+}
+
 function createLaunchScript(
   serverInfo: JupyterServer.IInfo,
   baseCondaEnvPath: string,
@@ -114,16 +144,18 @@ function createLaunchScript(
       const parentDir = path.dirname(condaActivatePath);
       const activateName = path.basename(condaActivatePath);
       // server launch sometimes fails if activate.bat is called directly.
-      // so, cd into activate directory then back to working directory
-      script = `
-        CALL cd /d "${parentDir}"
-        CALL ${activateName}
-        ${isBaseCondaActivate ? `CALL conda activate ${envPath}` : ''}
-        CALL cd /d "${serverInfo.workingDirectory}"
-        CALL ${launchCmd}`;
+      // so, pushd into the activate directory and popd back afterwards
+      script = buildWindowsCondaLaunchScript({
+        parentDir,
+        activateName,
+        envPath,
+        isBaseCondaActivate,
+        launchCmd
+      });
     } else {
       script = `
-        CALL ${envActivatePath}
+        chcp 65001 >nul
+        CALL "${envActivatePath}"
         CALL ${launchCmd}`;
     }
   } else {
